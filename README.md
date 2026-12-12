@@ -22,9 +22,9 @@ DataLens AI is an open-source data analytics agent that lets you **talk to your 
 - **SQL queries** generated automatically from your questions
 - **15+ chart types** selected intelligently based on your data
 - **Statistical insights** and data quality scoring
-- **Data stories** — auto-generated narrative reports
+- **Data stories**: auto-generated narrative reports
 
-**Zero API keys required** — works out of the box with a rule-based AI engine. Optionally add Google Gemini (free tier) for smarter queries.
+**Zero API keys required.** It works out of the box with a rule-based AI engine. Optionally add Google Gemini (free tier) for smarter queries.
 
 ## Architecture
 
@@ -49,7 +49,7 @@ graph LR
 | **NL-to-SQL** | Ask "What are the top 5 products by revenue?" and get instant SQL + results |
 | **15+ Charts** | Bar, line, scatter, pie, heatmap, histogram, KPI, treemap, violin, and more |
 | **Data Profiling** | Auto-detect types, quality scoring (0-100), correlation discovery |
-| **DuckDB Engine** | Lightning-fast in-process OLAP — no database setup |
+| **DuckDB Engine** | In-process OLAP, no database setup |
 | **Demo Mode** | 4 built-in datasets, works with zero configuration |
 | **Data Stories** | 5 story templates with multi-format export (HTML/PDF/MD/JSON/CSV) |
 | **Conversational** | Follow-up questions with context memory |
@@ -59,8 +59,12 @@ graph LR
 
 ### Install
 
+DataLens AI is not on PyPI. The `datalens-ai` name there belongs to an unrelated project, so install from source.
+
 ```bash
-pip install datalens-ai[streamlit]
+git clone https://github.com/mekala27-45/datalens-ai.git
+cd datalens-ai
+pip install -e ".[streamlit]"
 ```
 
 ### Run
@@ -69,7 +73,7 @@ pip install datalens-ai[streamlit]
 # Streamlit app
 streamlit run app/streamlit_app.py
 
-# CLI demo
+# Same app, launched from the CLI
 datalens demo
 
 # Query a file
@@ -143,13 +147,13 @@ ruff check src/ tests/
 ## Tech Stack
 
 - **Python 3.10+** with Pydantic v2 domain models
-- **DuckDB** — in-process OLAP SQL engine
-- **Plotly** — interactive visualizations
-- **Streamlit** — web application framework
-- **Click** — CLI framework
-- **Rich** — terminal formatting
-- **scikit-learn** — data analysis utilities
-- **Google Gemini** — AI-powered SQL generation (optional, free tier)
+- **DuckDB**: in-process OLAP SQL engine
+- **Plotly**: interactive visualizations
+- **Streamlit**: web application framework
+- **Click**: CLI framework
+- **Rich**: terminal formatting
+- **scikit-learn**: data analysis utilities
+- **Google Gemini**: AI-powered SQL generation (optional, free tier)
 
 ## License
 
@@ -157,7 +161,7 @@ MIT License. See [LICENSE](LICENSE).
 
 ## Author
 
-**Mekala Ajay** — Data Analyst & AI Specialist
+**Mekala Ajay**, Data Analyst and AI Specialist
 
 - GitHub: [@mekala27-45](https://github.com/mekala27-45)
 - LinkedIn: [mekalaajayk](https://linkedin.com/in/mekalaajayk)
