@@ -103,12 +103,23 @@ def query(file_path: str, question: str):
 @main.command()
 def demo():
     """Launch the Streamlit demo app."""
+    import importlib.util
     import subprocess
     import sys
     from pathlib import Path
 
     app_path = Path(__file__).parent.parent.parent / "app" / "streamlit_app.py"
-    subprocess.run([sys.executable, "-m", "streamlit", "run", str(app_path)])
+    if not app_path.is_file():
+        raise click.ClickException(
+            "The demo app ships with the source checkout, not the package. "
+            "Clone the repository and run `datalens demo` from there."
+        )
+    if importlib.util.find_spec("streamlit") is None:
+        raise click.ClickException(
+            'Streamlit is not installed. Run: pip install -e ".[streamlit]"'
+        )
+    result = subprocess.run([sys.executable, "-m", "streamlit", "run", str(app_path)])
+    sys.exit(result.returncode)
 
 
 @main.command(name="list-providers")

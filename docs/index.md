@@ -16,7 +16,9 @@
 ## Quick Start
 
 ```bash
-pip install datalens-ai[streamlit]
+git clone https://github.com/mekala27-45/datalens-ai.git
+cd datalens-ai
+pip install -e ".[streamlit]"
 datalens demo
 ```
 
