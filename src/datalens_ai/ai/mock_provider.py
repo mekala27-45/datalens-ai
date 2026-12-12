@@ -94,7 +94,8 @@ class MockProvider(BaseAIProvider):
         ref_cat = self._find_referenced(q, cat_cols)
         ref_dt = self._find_referenced(q, dt_cols)
 
-        nc = ref_num[0] if ref_num else (num_cols[0] if num_cols else "*")
+        measures = [c for c in num_cols if not self._is_identifier(c)] or num_cols
+        nc = ref_num[0] if ref_num else (measures[0] if measures else "*")
         cc = ref_cat[0] if ref_cat else (cat_cols[0] if cat_cols else None)
         dc = ref_dt[0] if ref_dt else (dt_cols[0] if dt_cols else None)
 
@@ -226,11 +227,54 @@ class MockProvider(BaseAIProvider):
         return cols
 
     @staticmethod
+    def _is_identifier(column: str) -> bool:
+        """True for key columns such as order_id, which are numbers but not measures."""
+        name = column.lower()
+        return name == "id" or name.endswith("_id")
+
+    @staticmethod
     def _find_referenced(question: str, columns: list[str]) -> list[str]:
-        found = []
+        """Columns the question refers to, best match first.
+
+        A full column name in the question, as a whole word, wins. Otherwise a column scores one
+        point for each of its name parts that appears as a word in the question,
+        and one more when a business term such as revenue points at it.
+        """
         q_lower = question.lower()
-        for col in columns:
-            col_words = col.lower().replace("_", " ")
-            if col.lower() in q_lower or col_words in q_lower:
-                found.append(col)
-        return found
+        exact = [
+            col for col in columns
+            if any(
+                re.search(rf"\b{re.escape(form)}\b", q_lower)
+                for form in (col.lower(), col.lower().replace("_", " "))
+            )
+        ]
+        if exact:
+            return exact
+
+        words = {w.rstrip("s") for w in re.findall(r"[a-z]+", q_lower)}
+        scored = []
+        for index, col in enumerate(columns):
+            parts = {p.rstrip("s") for p in col.lower().split("_") if len(p) > 2}
+            parts -= _IGNORED_PARTS
+            score = len(parts & words)
+            for term, hints in _SYNONYMS.items():
+                if term in words and parts & hints:
+                    score += 1
+            if score:
+                scored.append((-score, index, col))
+        return [col for _, _, col in sorted(scored)]
+
+
+# Name parts too generic to identify a column on their own.
+_IGNORED_PARTS = {"id", "date", "time", "name", "type", "code"}
+
+# Business words that usually mean a column with one of these name parts.
+_SYNONYMS: dict[str, set[str]] = {
+    "revenue": {"amount", "revenue", "sale", "total"},
+    "sale": {"amount", "revenue", "sale", "total"},
+    "spend": {"amount", "cost", "spend", "total"},
+    "cost": {"amount", "cost", "price"},
+    "pay": {"salary", "wage", "pay"},
+    "income": {"salary", "income", "wage"},
+    "earning": {"salary", "income", "wage"},
+}
