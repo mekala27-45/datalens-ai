@@ -77,3 +77,52 @@ class TestMockProvider:
     def test_suggest_questions(self):
         questions = self.provider.suggest_questions(SCHEMA)
         assert len(questions) > 0
+
+
+ORDERS = """Table: ecommerce_orders
+Columns:
+  - order_id (BIGINT)
+  - quantity (BIGINT)
+  - unit_price (DOUBLE)
+  - total_amount (DOUBLE)
+  - region (VARCHAR)
+  - status (VARCHAR)
+"""
+
+EMPLOYEES = """Table: hr_employees
+Columns:
+  - employee_id (BIGINT)
+  - department (VARCHAR)
+  - salary (DOUBLE)
+  - age (BIGINT)
+"""
+
+
+class TestColumnMatching:
+    def setup_method(self):
+        self.provider = MockProvider()
+
+    def test_revenue_means_the_amount_column(self):
+        resp = self.provider.nl_to_sql("What is the total revenue by region?", ORDERS)
+        assert 'SUM("total_amount")' in resp.sql
+        assert 'GROUP BY "region"' in resp.sql
+
+    def test_partial_name_matches_a_column(self):
+        resp = self.provider.nl_to_sql("What is the average price?", ORDERS)
+        assert 'AVG("unit_price")' in resp.sql
+
+    def test_column_name_inside_another_word_does_not_match(self):
+        # "average" contains "age", which used to pick the age column.
+        resp = self.provider.nl_to_sql(
+            "What is the average pay by department?", EMPLOYEES
+        )
+        assert 'AVG("salary")' in resp.sql
+
+    def test_named_column_still_wins(self):
+        resp = self.provider.nl_to_sql("What is the average age?", EMPLOYEES)
+        assert 'AVG("age")' in resp.sql
+
+    def test_identifier_is_not_the_default_measure(self):
+        resp = self.provider.nl_to_sql("Show the sum by status", ORDERS)
+        assert "order_id" not in resp.sql
+        assert 'SUM("quantity")' in resp.sql
