@@ -2,13 +2,9 @@
 
 ## Installation
 
-### From PyPI
-
-```bash
-pip install datalens-ai[streamlit]
-```
-
 ### From Source
+
+DataLens AI is not on PyPI. The `datalens-ai` name there belongs to an unrelated project, so install from source.
 
 ```bash
 git clone https://github.com/mekala27-45/datalens-ai.git

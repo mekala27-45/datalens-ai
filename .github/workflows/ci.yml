@@ -27,5 +27,5 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,streamlit]"
       - run: pytest tests/ -v --tb=short --cov=datalens_ai --cov-report=term
